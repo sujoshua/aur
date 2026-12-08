@@ -1,0 +1,85 @@
+name: AUR sync
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aur-sync
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 45
+    steps:
+      - name: Install Arch build tools
+        run: pacman -Syu --needed --noconfirm git python sudo
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Prepare and build recipes
+        shell: bash
+        run: |
+          set -euo pipefail
+          useradd --create-home --shell /bin/bash builder
+          printf '%s\n' 'builder ALL=(root) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/aur-builder
+          chmod 0440 /etc/sudoers.d/aur-builder
+          work=$(mktemp -d)
+          chown builder:builder "$work"
+          runuser -u builder -- python scripts/sync.py prepare "$work/recipes"
+          mkdir dist
+          cp -a -- "$work/recipes/." dist/
+          for recipe in "$work/recipes/"*; do
+            (cd -- "$recipe" && runuser -u builder -- makepkg --syncdeps --noconfirm)
+          done
+      - uses: actions/upload-artifact@v6
+        with:
+          name: aur-recipes
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && vars.AUR_PUBLISH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 10
+    steps:
+      - name: Install publishing tools
+        run: pacman -Syu --needed --noconfirm git openssh python
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: aur-recipes
+          path: dist
+      - name: Push validated recipes to AUR
+        shell: bash
+        env:
+          AUR_SSH_PRIVATE_KEY: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          AUR_KNOWN_HOSTS: ${{ vars.AUR_KNOWN_HOSTS }}
+          AUR_GIT_NAME: ${{ vars.AUR_GIT_NAME }}
+          AUR_GIT_EMAIL: ${{ vars.AUR_GIT_EMAIL }}
+        run: |
+          set -euo pipefail
+          : "${AUR_SSH_PRIVATE_KEY:?}" "${AUR_KNOWN_HOSTS:?}" "${AUR_GIT_NAME:?}" "${AUR_GIT_EMAIL:?}"
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          printf '%s\n' "$AUR_SSH_PRIVATE_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$AUR_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          unset AUR_SSH_PRIVATE_KEY
+          export GIT_SSH_COMMAND="ssh -i $ssh_dir/key -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$ssh_dir/known_hosts"
+          git config --global user.name "$AUR_GIT_NAME"
+          git config --global user.email "$AUR_GIT_EMAIL"
+          python scripts/sync.py publish dist

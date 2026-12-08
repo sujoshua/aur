@@ -1,0 +1,25 @@
+[packages.honor-magicbook-pro-14]
+enabled = false
+upstream = "https://github.com/colorcube/Linux-on-Honor-Magicbook-14-Pro"
+
+[packages.honor-fmbp-edid]
+enabled = false
+upstream = "https://github.com/colorcube/Linux-on-Honor-Magicbook-14-Pro"
+
+[packages.honor-fmbp-libfprint]
+enabled = false
+upstream = "https://github.com/colorcube/Linux-on-Honor-Magicbook-14-Pro"
+
+[packages.honor-fmbp-libfprint-sdcp]
+enabled = true
+upstream = "https://github.com/drphilth/honor-fmbp-libfprint-sdcp"
+recipe = "arch"
+include = ["*.patch", "honor-fmbp-libfprint-sdcp.install"]
+conflicts = ["honor-fmbp-libfprint", "libfprint-fpc1022-a920", "libfprint-fpc1022"]
+
+[packages.libfprint-fpc1022-a920]
+enabled = true
+upstream = "https://github.com/feraxtx/libfprint-10a5-a920"
+recipe = "packaging/arch"
+upstream_name = "libfprint-fpc1022"
+conflicts = ["honor-fmbp-libfprint-sdcp"]
