@@ -6,20 +6,22 @@ upstream = "https://github.com/colorcube/Linux-on-Honor-Magicbook-14-Pro"
 enabled = false
 upstream = "https://github.com/colorcube/Linux-on-Honor-Magicbook-14-Pro"
 
-[packages.honor-fmbp-libfprint]
+[packages.honor-fmbp-libfprint-10a5-9924]
 enabled = false
 upstream = "https://github.com/colorcube/Linux-on-Honor-Magicbook-14-Pro"
 
-[packages.honor-fmbp-libfprint-sdcp]
+[packages.honor-fmbp-libfprint-1c7a-05aa]
 enabled = true
 upstream = "https://github.com/drphilth/honor-fmbp-libfprint-sdcp"
 recipe = "arch"
+upstream_name = "honor-fmbp-libfprint-sdcp"
+install = "honor-fmbp-libfprint-sdcp.install"
 include = ["*.patch", "honor-fmbp-libfprint-sdcp.install"]
-conflicts = ["honor-fmbp-libfprint", "libfprint-fpc1022-a920", "libfprint-fpc1022"]
+conflicts = ["honor-fmbp-libfprint-10a5-9924", "honor-fmbp-libfprint-10a5-a920", "honor-fmbp-libfprint", "honor-fmbp-libfprint-sdcp", "libfprint-fpc1022-a920", "libfprint-fpc1022"]
 
-[packages.libfprint-fpc1022-a920]
+[packages.honor-fmbp-libfprint-10a5-a920]
 enabled = true
 upstream = "https://github.com/feraxtx/libfprint-10a5-a920"
 recipe = "packaging/arch"
 upstream_name = "libfprint-fpc1022"
-conflicts = ["honor-fmbp-libfprint-sdcp"]
+conflicts = ["honor-fmbp-libfprint-1c7a-05aa", "honor-fmbp-libfprint-sdcp"]

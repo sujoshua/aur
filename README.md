@@ -6,14 +6,14 @@ daily, and on demand. Each package owns its own AUR Git history.
 
 | AUR package | USB ID / purpose | Upstream | Status |
 |---|---|---|---|
-| `honor-fmbp-libfprint-sdcp` | `1c7a:05aa` | [drphilth](https://github.com/drphilth/honor-fmbp-libfprint-sdcp) | Enabled |
-| `libfprint-fpc1022-a920` | `10a5:a920` | [feraxtx](https://github.com/feraxtx/libfprint-10a5-a920) | Enabled |
+| [`honor-fmbp-libfprint-1c7a-05aa`](https://aur.archlinux.org/packages/honor-fmbp-libfprint-1c7a-05aa) | `1c7a:05aa` | [drphilth](https://github.com/drphilth/honor-fmbp-libfprint-sdcp) | Published |
+| [`honor-fmbp-libfprint-10a5-a920`](https://aur.archlinux.org/packages/honor-fmbp-libfprint-10a5-a920) | `10a5:a920` | [feraxtx](https://github.com/feraxtx/libfprint-10a5-a920) | Published |
 | `honor-magicbook-pro-14` | Hardware fixes | [FMB-P project](https://github.com/colorcube/Linux-on-Honor-Magicbook-14-Pro) | Pending upstream merge and source selection |
 | `honor-fmbp-edid` | HDR EDID | FMB-P project | Pending upstream merge and source selection |
-| `honor-fmbp-libfprint` | `10a5:9924` | FMB-P project | Pending upstream merge and source selection |
+| `honor-fmbp-libfprint-10a5-9924` | `10a5:9924` | FMB-P project | Pending upstream merge and source selection |
 
-The `-a920` suffix distinguishes the feraxtx recipe from the existing
-AUR `libfprint-fpc1022` package for `10a5:9200`. The two external packages
+Fingerprint package names include the full USB ID. The feraxtx recipe targets
+`10a5:a920`; the unrelated AUR package `libfprint-fpc1022` targets `10a5:9200`. The two external packages
 have conflicting libfprint implementations; install only the one matching your
 USB ID. Their build scripts retain upstream attribution and track the default
 branch's Arch recipe, while the recipes select their own library revisions.
@@ -43,8 +43,8 @@ On Arch, run as a regular user with `base-devel`, Git, and Python:
 
 ```bash
 python scripts/sync.py prepare dist
-(cd dist/honor-fmbp-libfprint-sdcp && makepkg -s)
-(cd dist/libfprint-fpc1022-a920 && makepkg -s)
+(cd dist/honor-fmbp-libfprint-1c7a-05aa && makepkg -s)
+(cd dist/honor-fmbp-libfprint-10a5-a920 && makepkg -s)
 ```
 
 Use a fresh output directory for another run. Add a package name after `dist`

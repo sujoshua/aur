@@ -47,6 +47,10 @@ def prepare(package, settings, destination):
     content, count = re.subn(pattern, f"pkgname={package}", content, flags=re.M)
     if count != 1:
         raise ValueError(f"Expected one pkgname={previous_name} in {pkgbuild}")
+    if install := settings.get("install"):
+        if not SAFE_FILE.fullmatch(install) or not (destination / install).is_file():
+            raise ValueError(f"Invalid install script: {install}")
+        content += f"\ninstall='{install}'\n"
     conflicts = settings.get("conflicts", [])
     content = re.sub(r"^# Maintainer:", "# Upstream maintainer:", content, flags=re.M)
     content = ("# Maintainer: Joshua Su <i@joshua.su>\n"
