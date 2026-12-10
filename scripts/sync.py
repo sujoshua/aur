@@ -31,6 +31,16 @@ def copy_recipe(upstream, destination, patterns):
 
 
 def prepare(package, settings, destination):
+    if recipe := settings.get("local_recipe"):
+        copy_recipe(ROOT / recipe, destination, settings.get("include", []))
+        info = run("makepkg", "--printsrcinfo", cwd=destination, capture=True)
+        if info != (ROOT / recipe / ".SRCINFO").read_text():
+            raise ValueError(f"{package}: regenerate .SRCINFO with makepkg --printsrcinfo")
+        (destination / ".SRCINFO").write_text(info)
+        version = read_version(destination / ".SRCINFO", package)
+        print(f"Prepared {package} {version} from {recipe}", flush=True)
+        return
+
     with tempfile.TemporaryDirectory(prefix="aur-upstream-") as work:
         upstream = Path(work) / "source"
         run("git", "clone", "--depth=1", "--", settings["upstream"], str(upstream))
@@ -129,8 +139,10 @@ def main():
         if args.command == "prepare":
             target.mkdir(parents=True, exist_ok=False)
             prepare(package, enabled[package], target)
-        else:
+        elif enabled[package].get("publish", True):
             publish(package, enabled[package], target)
+        else:
+            print(f"{package}: publication disabled", flush=True)
 
 
 if __name__ == "__main__":

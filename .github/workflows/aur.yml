@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Install Arch build tools
-        run: pacman -Syu --needed --noconfirm git python sudo
+        run: pacman -Syu --needed --noconfirm git gnupg python sudo
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
@@ -35,6 +35,9 @@ jobs:
           work=$(mktemp -d)
           chown builder:builder "$work"
           runuser -u builder -- python scripts/sync.py prepare "$work/recipes"
+          if [[ -d "$work/recipes/honor-fmbp-libfprint-10a5-9924" ]]; then
+            runuser -u builder -- gpg --batch --import keys/libfprint.asc
+          fi
           mkdir dist
           cp -a -- "$work/recipes/." dist/
           for recipe in "$work/recipes/"*; do
